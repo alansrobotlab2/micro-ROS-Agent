@@ -570,24 +570,15 @@ void GraphManager::get_name_and_namespace(
         participant_name.erase(participant_name.begin());
     }
 
-    // Split node name in domain and node name
-    std::istringstream iss(participant_name);
-    std::vector<std::string> result;
-    std::string token;
+    // Split into namespace and node name: the node name is the last
+    // segment, everything before it is the (possibly nested) namespace.
+    // e.g. "alfie/low/head_controller" -> ns "/alfie/low", name "head_controller"
+    size_t last_slash = participant_name.rfind('/');
 
-    while(std::getline(iss, token, '/'))
+    if (last_slash != std::string::npos)
     {
-        result.push_back(token);
-    }
-
-    if (result.size() > 1)
-    {
-        node_namespace = "/" + result[0];
-        for (size_t i = 1; i < result.size(); i++)
-        {
-            node_name.append(result[i] + "/");
-        }
-        node_name.pop_back();
+        node_namespace = "/" + participant_name.substr(0, last_slash);
+        node_name = participant_name.substr(last_slash + 1);
     }
     else
     {
